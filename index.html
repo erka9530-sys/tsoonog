@@ -1,170 +1,101 @@
-<!DOCTYPE html>
-<html lang="mn">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Цооног план</title>
-<meta name="claude:search" content="A phone-friendly planner for blast holes in Mongolian. Set up a grid of rows and holes, tap a hole to mark it drilled with its depth, and attach GPS coordinates to see a north-up map.">
+<!DOCTYPE html><html lang="mn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Цооног</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1f2937">
 <style>
-:root{--bg:#f4f2ee;--card:#fff;--fg:#1d1d1b;--mut:#6b6a65;--line:#d8d5cd;--ok:#2e7d46;--bad:#c2410c;--acc:#1f5fbf}
-@media(prefers-color-scheme:dark){:root{--bg:#161615;--card:#222220;--fg:#eee;--mut:#a3a29c;--line:#3a3936;--ok:#4caf6d;--bad:#f08a4b;--acc:#7fb0ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif;padding:12px;max-width:720px;margin:auto}
-h1{font-size:20px;margin:0 0 8px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{font-size:13px;color:var(--mut);display:block}
-input,textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px}
-button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);padding:8px 12px}
-button.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}
-.wrap{overflow:auto;max-height:60vh}svg{display:block}svg text{font:11px system-ui,sans-serif;fill:var(--fg)}.mut{color:var(--mut);font-size:13px}
-[hidden]{display:none!important}
-</style>
-</head>
-<body>
-<h1>Цооног план</h1>
-<div class="card" id="sum"></div>
-<details class="card" id="setup"><summary>Блокийн тохиргоо</summary>
-<div class="g">
-<div><label for="name">Блокийн нэр</label><input id="name"></div>
-<div><label for="depth">Төлөвлөсөн гүн (м)</label><input id="depth" type="number" inputmode="decimal" min="0" step="0.1"></div>
-<div><label for="rows">Эгнээний тоо</label><input id="rows" type="number" inputmode="numeric" min="1" max="40"></div>
-<div><label for="cols">Эгнээн дэх цооног</label><input id="cols" type="number" inputmode="numeric" min="1" max="60"></div>
-<div><label for="b">Эгнээ хоорондын зай (м)</label><input id="b" type="number" inputmode="decimal" step="0.1"></div>
-<div><label for="s">Цооног хоорондын зай (м)</label><input id="s" type="number" inputmode="decimal" step="0.1"></div>
+*{box-sizing:border-box}body{margin:0;font:17px system-ui,sans-serif;background:#f3f4f6;color:#111;padding:env(safe-area-inset-top) 12px 40px}
+.card{background:#fff;border-radius:14px;padding:12px;margin:12px 0}label{display:block;font-size:14px;color:#555;margin-top:8px}
+input,select,button{font:inherit;width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff;color:#111}
+button{font-weight:700}.go{background:#f59e0b;border:0;font-size:22px;padding:18px;margin-top:12px}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.sum{font-size:24px;font-weight:800}.warn{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px;margin-top:8px}
+li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee}ul{list-style:none;padding:0;margin:0}li button{width:auto;padding:6px 12px}
+nav{position:sticky;top:env(safe-area-inset-top);display:flex;gap:4px;background:#f3f4f6;padding:8px 0;z-index:1}nav button{padding:10px 2px;font-size:14px}nav .on{background:#1f2937;color:#fff}[hidden]{display:none!important}img{max-width:100%;border-radius:10px;margin-top:8px}.chk{display:flex;gap:8px;align-items:center}.chk span{flex:1}.chk select{width:120px}
+#bits li{gap:8px}#bits li span{flex:1}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:50px}
+</style></head><body><nav id="nav"><button data-t="t1" class="on">Тайлан</button><button id="toPlan">План</button><button data-t="t2">Хошуу</button><button data-t="t4">Үзлэг</button><button data-t="t5">Түүх</button></nav><div id="t1">
+<div class="card"><div class="row"><div><label>Огноо</label><input id="date" type="date"></div><div><label>Ээлж</label><select id="shift"><option>Өдөр</option><option>Шөнө</option></select></div></div>
+<div class="row"><div><label>Блок</label><input id="block"></div><div><label>Өрмийн №</label><input id="rig"></div></div></div>
+<div class="card"><div class="row"><div><label>Төлөвлөсөн цооног</label><input id="plan" type="number" inputmode="numeric"></div><div><label>Төслийн гүн, м</label><input id="design" type="number" inputmode="decimal"></div></div>
+<div class="row"><div><label>Мотоцаг эхэнд</label><input id="h1" type="number" inputmode="decimal"></div><div><label>Мотоцаг эцэст</label><input id="h2" type="number" inputmode="decimal"></div></div><label>Түлш, литр</label><input id="fuel" type="number" inputmode="decimal"><p id="stats"></p></div>
+<div class="card"><div class="row"><div><label>Цооног №</label><input id="no" type="number" inputmode="numeric" min="1"></div><div><label>Гүн, м</label><input id="depth" type="number" inputmode="decimal" step="0.1" min="0"></div></div>
+<label>Төлөв</label><select id="state"><option>Хэвийн</option><option>Устай</option><option>Нурсан</option><option>Хөндийтэй</option><option>Дахин өрөмдөх</option></select>
+<button class="go" id="save">✔ Хадгалах</button></div>
+<div class="card"><div class="sum" id="sum"></div><div id="warn"></div><ul id="list"></ul></div>
+<div class="card"><b>Сул зогсолт</b><div class="row"><select id="why"><option>Эвдрэл</option><option>Шатахуун</option><option>Тэсэлгээ хүлээсэн</option><option>Цаг агаар</option><option>Талбай бэлэн биш</option><option>Бусад</option></select><input id="min" type="number" inputmode="numeric" placeholder="минут"></div><button id="addStop" style="margin-top:8px">Нэмэх</button><ul id="stops"></ul></div>
+<div class="card"><button id="share">Тайлан илгээх / хуулах</button><label>Уулын мастерын дугаар</label><input id="p1" type="tel" inputmode="tel"><label>Өрмийн мастерын дугаар</label><input id="p2" type="tel" inputmode="tel"><button id="sms" class="go">SMS бэлдэх (хоёуланд нь)</button><div class="row" style="margin-top:8px"><button id="viber">Viber</button><button id="msgr">Messenger</button></div><label>Уулын мастерын имэйл</label><input id="e1" type="email"><label>Өрмийн мастерын имэйл</label><input id="e2" type="email"><button id="mail" class="go">Mail бэлдэх</button></div>
 </div>
-<p><label><input type="checkbox" id="stag" style="width:auto"> Шатрын хэлбэрээр (зөрүүлсэн)</label></p>
-<button id="apply">Хадгалах</button>
-</details>
-<div class="row" style="margin-bottom:10px"><button id="tM" hidden></button><button id="tG" class="on">Торон план</button><button id="tI">Зураг</button><button id="tP">GPS план</button></div>
-<div class="card" id="imgbar" hidden><label for="file">Маркшейдерийн зураг сонгох</label><input type="file" id="file" accept="image/*">
-<div class="row" style="margin-top:8px"><button id="add">Цооног нэмэх</button><button id="zin">Томруулах</button><button id="zout">Жижигрүүлэх</button></div></div>
-<div class="card" id="find" hidden><label for="q">Дугаараар олох (дугаар)</label><div class="row"><input id="q" type="number" inputmode="numeric" min="1"  style="flex:3"><button id="qb">Олох</button></div>
-<div class="row" style="margin-top:8px"><button id="min">Томруулах</button><button id="mout">Жижигрүүлэх</button></div></div>
-<div class="card wrap"><svg id="map"></svg></div>
-<p class="mut" id="hint"></p>
-<div class="card" id="ed" hidden>
-<b id="edT"></b>
-<div class="row" style="margin:8px 0"><button data-st="">Өрөмдөөгүй</button><button data-st="ok">Өрөмдсөн</button><button data-st="bad">Асуудалтай</button></div>
-<div id="pdw" hidden><label for="pd">Зураг дээрх төлөвлөсөн гүн (м)</label><input id="pd" type="number" inputmode="decimal" min="0" step="0.1"><button id="del" style="margin:8px 0">Энэ цэгийг устгах</button></div>
-<div class="g"><div><label for="d">Бодит гүн (м)</label><input id="d" type="number" inputmode="decimal" min="0" step="0.1"></div><div><label for="note">Тэмдэглэл</label><input id="note"></div></div>
-<p class="mut" id="pos"></p>
-<button id="gps" hidden>Одоо зогсож буй байрлалыг авах</button>
-<label for="ll">Координат (өргөрөг, уртраг)</label>
-<div class="row"><input id="ll" placeholder="47.91850, 106.91770" style="flex:3"><button id="llb">Оноох</button></div>
-</div>
-<div class="card"><b>Дууссан блокууд</b>
-<div class="row" style="margin:8px 0"><button id="arc">Архивлаад шинэ блок эхлэх</button></div><div id="list"></div></div>
-<div class="card">
-<div class="row"><button id="csv">Тайлан хуулах</button><button id="bak">Нөөц хуулах</button><button id="res">Нөөц сэргээх</button></div>
-<div class="row" style="margin-top:8px"><button id="clr">Шинэ блок (бүгдийг арилгах)</button></div>
-<textarea id="io" rows="4" hidden></textarea>
-<p class="mut" id="msg">Мэдээлэл зөвхөн энэ утасны энэ хөтөч дээр хадгалагдана. Ээлж бүрийн дараа нөөцөө хуулж аваарай.</p>
-</div>
-<p class="mut" style="text-align:center">Санаачлагч: Н. Эрдэнэбат<br>erka9530@gmail.com</p>
+<div id="t2" hidden><div class="card"><label>Хошуу / штангийн дугаар</label><input id="bname"><label>Солих норм, м (заавал биш)</label><input id="blim" type="number" inputmode="decimal"><button id="addBit" class="go">Нэмэх</button></div><div class="card"><p>"Ашиглах" гэснээс хойш бүртгэсэн цооногийн метр тухайн хошуу, штанг дээр нэмэгдэнэ. Хошуу, штанг тус бүр нэгийг сонгоно.</p><ul id="bits"></ul></div></div>
+<div id="t5" hidden><div class="card"><label>Сар</label><input id="hmonth" type="month"><ul id="hist"></ul><button id="csv" class="go">Excel-д нээх файл татах</button></div>
+<div class="card"><b>Нөөцлөлт</b><p>Нөөц файлаа Files эсвэл имэйлдээ хадгалаарай.</p><button id="backup">Нөөцлөх</button><label>Нөөцөөс сэргээх</label><input id="restore" type="file" accept=".json,application/json"></div></div>
+<div id="t4" hidden><div class="card" id="checks"></div><div class="card"><label>Тайлбар</label><input id="note"><label>Эвдрэлийн зураг</label><input id="photo" type="file" accept="image/*"><div id="pics"></div><button id="sendChk" class="go">Үзлэг илгээх / хуулах</button></div></div><footer style="text-align:center;font-size:12px;color:#6b7280;margin-top:24px">Санаачилсан: Н. Эрдэнэбат</footer>
 <script>
-const M=[],MK=M.map((_,i)=>'m'+(i+1));
-const KEY='tsoonog-plan-v1',$=i=>document.getElementById(i),F=['name','depth','rows','cols','b','s'];
-let S={name:'Блок 1',depth:10,rows:4,cols:8,b:4,s:5,stag:true,h:{}},view='grid',plan='grid',mz=1.4,sel=null,armed=0,img='',adding=false,zoom=1;
-const IKEY=KEY+'-img';try{img=localStorage.getItem(IKEY)||''}catch(e){}
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.h)S=Object.assign(S,x)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('msg').textContent='Энэ хөтөч хадгалж чадахгүй байна. Гарахаасаа өмнө нөөцөө хуулаарай.'}};
-const ids=()=>{const a=[];for(let r=1;r<=S.rows;r++)for(let c=1;c<=S.cols;c++)a.push(r+'-'+c);return a};
-S.ph=S.ph||[];
-const hole=k=>S.h[k]||{};
-const cur=()=>plan==='blk'?MK:plan==='img'?S.ph.slice():ids();
-const label=k=>k[0]==='p'||k[0]==='m'?k.slice(1):k;
-const target=k=>k[0]==='m'?5.3:hole(k).pd??S.depth;
-const set=(k,o)=>{S.h[k]=Object.assign({},hole(k),o);save();draw()};
-function fill(){F.forEach(f=>$(f).value=S[f]);$('stag').checked=S.stag}
-function dot(k,x,y,R=19){const h=hole(k),c=h.st==='ok'?'var(--ok)':h.st==='bad'?'var(--bad)':'var(--card)';
-return `<g data-k="${k}" tabindex="0" role="button" aria-label="Цооног ${label(k)}"><circle cx="${x}" cy="${y}" r="${R}" style="fill:${c};stroke:${k===sel?'var(--acc)':'var(--mut)'};stroke-width:${k===sel?3:1}"/><text x="${x}" y="${y+R/4}" text-anchor="middle" style="font-size:${R<19?9:11}px;${h.st?'fill:var(--bg)':''}">${label(k)}</text></g>`}
-function draw(){
-const all=cur(),ok=all.filter(k=>hole(k).st==='ok'),bad=all.filter(k=>hole(k).st==='bad');
-const m=all.reduce((t,k)=>t+(+hole(k).d||0),0);
-const miss=ok.filter(k=>hole(k).d===undefined||hole(k).d==='').length;
-$('sum').textContent=`${plan==='blk'?'Блок':S.name}: ${ok.length}/${all.length} өрөмдсөн · ${m.toFixed(1)} м`+(bad.length?` · ${bad.length} асуудалтай`:'')+(miss?` · ${miss} цооногийн гүн бичээгүй`:'');
-const svg=$('map');let o='',W,H;
-$('imgbar').hidden=view!=='img';
-$('find').hidden=view!=='blk';
-if(view==='blk'){W=Math.round(500*mz);H=Math.round(580*mz);
-MK.forEach((k,i)=>o+=dot(k,(M[i][0]-214)*mz,(M[i][1]-113)*mz,8.5*mz));
-$('hint').textContent='↑ Хойд. Цооног 3.5×3.5 м, дундаж гүн 5.3 м. Хажуу тийш гүйлгэж болно. Дугаар дээр дарж тэмдэглэнэ.';}
-else if(view==='img'){
-if(img){const iw=+S.iw||1000,ih=+S.ih||700;W=Math.round(($('map').parentNode.clientWidth-26)*zoom);H=Math.round(W*ih/iw);
-o=`<image href="${img}" width="${W}" height="${H}"/>`;S.ph.forEach(k=>{const h=hole(k);o+=dot(k,h.x*W,h.y*H)});
-$('hint').textContent=adding?'Зураг дээрх цооногийн төв дээр дарж нэмнэ. Дуусвал "Нэмж дууслаа" дарна.':'"Цооног нэмэх" дараад зураг дээрх цооног бүрийг заана. Нэмсэн цэг дээр дарж тэмдэглэнэ.';}
-else{W=H=0;$('hint').textContent='Маркшейдерийн зургаа дарж аваад дээрээс сонгоно уу.';}}
-else if(view==='grid'){const dx=48,dy=Math.max(44,Math.min(72,48*S.b/S.s||48));
-W=dx*S.cols+(S.stag?24:0)+10;H=dy*S.rows+10;
-all.forEach(k=>{const[r,c]=k.split('-').map(Number);o+=dot(k,29+(c-1)*dx+(S.stag&&r%2===0?24:0),5+dy/2+(r-1)*dy)});
-$('hint').textContent='Цооног дээр дарж тэмдэглэнэ. Дугаар: эгнээ-цооног.';}
-else{const p=MK.concat(ids(),S.ph).filter(k=>hole(k).lat!=null);W=H=340;
-if(p.length){const la=p.map(k=>hole(k).lat),lo=p.map(k=>hole(k).lon),a0=(Math.min(...la)+Math.max(...la))/2,o0=(Math.min(...lo)+Math.max(...lo))/2,kx=111320*Math.cos(a0*Math.PI/180);
-const q=p.map(k=>[k,(hole(k).lon-o0)*kx,(hole(k).lat-a0)*111320]),R=Math.max(10,...q.map(v=>Math.max(Math.abs(v[1]),Math.abs(v[2])))),z=140/R;
-q.forEach(v=>o+=dot(v[0],170+v[1]*z,170-v[2]*z));
-o+=`<text x="10" y="18">↑ Хойд</text><line x1="10" y1="326" x2="${10+10*z}" y2="326" style="stroke:var(--fg);stroke-width:2"/><text x="10" y="318">10 м</text>`}
-else o='<text x="170" y="170" text-anchor="middle">Координат оноосон цооног алга</text>';
-$('hint').textContent='Торон план дээр цооног сонгож координат онооно. Утасны GPS хэдэн метрийн алдаатай тул ойролцоо зураглал.';}
-svg.setAttribute('width',W);svg.setAttribute('height',H);svg.innerHTML=o;
-$('ed').hidden=!sel;
-if(sel){const h=hole(sel);$('pdw').hidden=sel[0]!=='p';if(document.activeElement!==$('pd'))$('pd').value=h.pd??'';
-$('edT').textContent=`Цооног ${label(sel)} (${sel[0]==='m'?'дундаж':'төлөвлөсөн'} ${target(sel)} м)`;
-document.querySelectorAll('[data-st]').forEach(b=>b.className=(h.st||'')===b.dataset.st?'on':'');
-if(document.activeElement!==$('d'))$('d').value=h.d??'';if(document.activeElement!==$('note'))$('note').value=h.note||'';
-$('pos').textContent=h.lat!=null?`Байрлал: ${h.lat.toFixed(6)}, ${h.lon.toFixed(6)}`+(h.acc?` (алдаа ±${Math.round(h.acc)} м)`:''):'Байрлал оноогоогүй';}
+const $=id=>document.getElementById(id),F=['date','shift','block','rig'];
+let db={};try{db=JSON.parse(localStorage.getItem('tsoonog'))||{}}catch(e){}
+db.holes=db.holes||[];db.head=db.head||{};
+const d=new Date(),today=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+F.forEach(k=>{if(db.head[k])$(k).value=db.head[k];$(k).onchange=()=>{db.head[k]=$(k).value;keep();draw()}});
+if(!$('date').value)$('date').value=today;
+function keep(){try{localStorage.setItem('tsoonog',JSON.stringify(db))}catch(e){alert('Хадгалж чадсангүй')}}
+const key=()=>F.map(k=>$(k).value).join('|');
+const mine=()=>db.holes.filter(h=>h.key===key()).sort((a,b)=>a.no-b.no);
+const total=l=>Math.round(l.reduce((s,h)=>s+h.depth,0)*10)/10;
+function gaps(l){const s=new Set(l.map(h=>h.no)),g=[];if(l.length)for(let i=l[0].no;i<l[l.length-1].no&&g.length<30;i++)if(!s.has(i))g.push(i);return g}
+function draw(){const l=mine(),g=gaps(l);$('sum').textContent=l.length+' цооног · '+total(l)+' м';
+$('warn').innerHTML=g.length?'<div class="warn">⚠️ Тэмдэглээгүй цооног: '+g.join(', ')+'</div>':'';
+$('list').textContent='';[...l].reverse().forEach(h=>{const li=document.createElement('li'),t=document.createElement('span'),b=document.createElement('button');
+t.textContent='№'+h.no+' — '+h.depth+' м'+(h.state==='Хэвийн'?'':' · '+h.state);b.textContent='Устгах';
+b.onclick=()=>{if(confirm('№'+h.no+' цооногийг устгах уу?')){db.holes.splice(db.holes.indexOf(h),1);keep();draw()}};li.append(t,b);$('list').append(li)});
+$('no').value=l.length?l[l.length-1].no+1:1;extra()}
+$('save').onclick=()=>{const no=Number($('no').value),depth=Number($('depth').value);
+if(!Number.isInteger(no)||no<1||!(depth>0))return alert('Цооногийн дугаар, гүнээ оруулна уу');
+const old=db.holes.find(h=>h.key===key()&&h.no===no);if(old&&!confirm('№'+no+' бүртгэгдсэн байна. Солих уу?'))return;
+if(old)db.holes.splice(db.holes.indexOf(old),1);db.holes.push({key:key(),no,depth,state:$('state').value,date:$('date').value,bits:(db.bits||[]).filter(b=>b.on).map(b=>b.id)});keep();$('state').selectedIndex=0;draw();navigator.vibrate&&navigator.vibrate(50)};
+$('share').onclick=async()=>{send(report())};
+function report(){const l=mine(),g=gaps(l);const text=['ӨРӨМДЛӨГИЙН ТАЙЛАН',$('date').value+' · '+$('shift').value+' ээлж','Блок: '+$('block').value+' · Өрөм: '+$('rig').value,
+...l.map(h=>'№'+h.no+': '+h.depth+' м ('+h.state+')'),'Нийт: '+l.length+' цооног, '+total(l)+' м',g.length?'Тэмдэглээгүй: '+g.join(', '):'',...db.stops.filter(x=>x.key===key()).map(x=>'Сул зогсолт: '+x.why+' '+x.min+' мин'),...stats()].join('\n');
+return text}
+['p1','p2'].forEach(k=>{$(k).value=db[k]||'';$(k).oninput=()=>{db[k]=$(k).value;keep()}});
+['e1','e2'].forEach(k=>{$(k).value=db[k]||'';$(k).oninput=()=>{db[k]=$(k).value.trim();keep()}});
+window.mailLink=()=>{const to=[db.e1,db.e2].filter(Boolean).map(x=>encodeURIComponent(x).replace(/%40/g,'@')).join(',');return to?'mailto:'+to+'?subject='+encodeURIComponent('Өрөмдлөгийн тайлан '+$('date').value+' '+$('shift').value)+'&body='+encodeURIComponent(report().replace(/\n/g,'\r\n')):''};
+$('mail').onclick=()=>{const u=mailLink();if(!u)return alert('Мастерын имэйлээ оруулна уу');location.href=u};
+$('viber').onclick=()=>{location.href='viber://forward?text='+encodeURIComponent(report())};
+$('msgr').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t)}catch(e){prompt('Хуулж аваад Messenger дээр paste хийнэ',t)}alert('Тайлан хуулагдлаа. Messenger дээр группээ нээгээд Paste хийнэ.');location.href='fb-messenger://'};
+window.smsLink=ios=>{const n=[db.p1,db.p2].map(x=>(x||'').replace(/[^0-9+]/g,'')).filter(Boolean).join(','),b=encodeURIComponent(report());return n?(ios?'sms:/open?addresses='+n+'&body=':'sms:'+n+'?body=')+b:''};
+$('sms').onclick=()=>{const u=smsLink(/iPhone|iPad|Macintosh/.test(navigator.userAgent));if(!u)return alert('Мастерын дугаараа оруулна уу');location.href=u};
+
+async function send(text,files){try{if(navigator.share)await navigator.share(files&&files.length&&navigator.canShare&&navigator.canShare({files})?{text,files}:{text});else{await navigator.clipboard.writeText(text);alert('Хууллаа')}}catch(e){if(e.name!=='AbortError')prompt('Хуулж ав',text)}}
+function row(ul,text,...btns){const li=document.createElement('li'),t=document.createElement('span');t.textContent=text;li.append(t);btns.forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;li.append(b)});ul.append(li)}
+const FL=['plan','design','h1','h2','fuel'];
+function stats(){const i=db.info[key()]||{},l=mine(),m=total(l),stop=db.stops.filter(x=>x.key===key()).reduce((a,x)=>a+x.min,0),hr=Math.round((i.h2-i.h1)*10)/10,out=[];
+if(i.plan>0)out.push('Үлдсэн цооног: '+Math.max(0,i.plan-l.length)+' / '+i.plan);
+if(i.design>0){const sh=l.filter(h=>h.depth<i.design).map(h=>'№'+h.no+' ('+h.depth+' м)');if(sh.length)out.push('⚠️ Гүн дутуу: '+sh.join(', '))}
+if(hr>0)out.push('Мотоцаг: '+hr+' · '+Math.round(m/hr*10)/10+' м/мотоцаг');
+if(i.fuel>0)out.push('Түлш: '+i.fuel+' л'+(m>0?' · '+Math.round(i.fuel/m*10)/10+' л/м':''));
+if(stop)out.push('Сул зогсолт нийт: '+stop+' мин');return out}
+function history(){const u=$('hist');u.textContent='';const mo=$('hmonth').value,g={};db.holes.filter(h=>(h.date||'').startsWith(mo)).forEach(h=>(g[h.key]=g[h.key]||[]).push(h));
+Object.keys(g).sort().reverse().forEach(k=>{const [dt,sh,bl]=k.split('|');row(u,dt+' '+sh+(bl?' · '+bl:'')+' — '+g[k].length+' цооног, '+total(g[k])+' м')});if(!u.children.length)row(u,'Бүртгэл алга')}
+async function file(name,text,type){const f=new File([text],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click()}
+window.csvText=()=>{const q=v=>{let t=String(v==null?'':v);if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+return '\ufeff'+[['Огноо','Ээлж','Блок','Өрөм','Цооног','Гүн, м','Төлөв'],...db.holes.filter(h=>(h.date||'').startsWith($('hmonth').value)).sort((a,b)=>a.key.localeCompare(b.key)||a.no-b.no).map(h=>[...h.key.split('|'),h.no,h.depth,h.state])].map(r=>r.map(q).join(',')).join('\r\n')};
+function extra(){const inf=db.info[key()]||{};FL.forEach(k=>{if(document.activeElement!==$(k))$(k).value=inf[k]??''});$('stats').innerText=stats().join('\n');history();$('stops').textContent='';db.stops.filter(x=>x.key===key()).forEach(x=>row($('stops'),x.why+' — '+x.min+' мин',['Устгах',()=>{db.stops.splice(db.stops.indexOf(x),1);keep();extra()}]));
+$('bits').textContent='';db.bits.forEach(b=>{const m=total(db.holes.filter(h=>(h.bits||[]).includes(b.id)));row($('bits'),(b.on?'● ':'')+b.kind+' '+b.name+' — '+m+' м'+(b.lim&&m>=b.lim?' ⚠️ Солих':''),
+[b.on?'Болих':'Ашиглах',()=>{const v=!b.on;db.bits.forEach(o=>{if(o.kind===b.kind)o.on=false});b.on=v;keep();extra()}],['✕',()=>{if(confirm(b.kind+' '+b.name+'-г устгах уу?')){db.bits.splice(db.bits.indexOf(b),1);keep();extra()}}])});
 }
-$('map').onclick=e=>{const g=e.target.closest('[data-k]');if(g){sel=g.dataset.k;draw();return}
-if(view==='img'&&adding&&img){const b=$('map').getBoundingClientRect();let n=1;while(S.ph.includes('p'+n))n++;const k='p'+n;S.ph.push(k);sel=k;set(k,{x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height})}};
-$('map').onkeydown=e=>{if(e.key==='Enter')$('map').onclick(e)};
-document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const st=b.dataset.st,h=hole(sel);set(sel,{st,d:st===''?'':(st==='ok'&&!h.d&&sel[0]!=='m'?target(sel):h.d)})});
-$('d').oninput=()=>set(sel,{d:$('d').value});$('note').oninput=()=>set(sel,{note:$('note').value});
-$('llb').onclick=()=>{const m=$('ll').value.trim().match(/^(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)$/);
-if(!m||Math.abs(m[1])>90||Math.abs(m[2])>180){$('pos').textContent='Координатыг 47.91850, 106.91770 хэлбэрээр бичнэ үү.';return}
-$('ll').value='';set(sel,{lat:+m[1],lon:+m[2],acc:0})};
-if(window.self===window.top&&navigator.geolocation)$('gps').hidden=false;
-$('gps').onclick=()=>{const k=sel;$('pos').textContent='Байрлал хайж байна…';
-navigator.geolocation.getCurrentPosition(p=>set(k,{lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}),()=>$('pos').textContent='Байрлал авч чадсангүй. Утасны байршлын зөвшөөрлийг шалгана уу.',{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
-const go=v=>{view=v;if(v!=='gps'){plan=v;sel=null}$('tG').className=v==='grid'?'on':'';$('tM').className=v==='blk'?'on':'';$('tI').className=v==='img'?'on':'';$('tP').className=v==='gps'?'on':'';draw()};
-$('tM').onclick=()=>go('blk');$('tG').onclick=()=>go('grid');
-$('min').onclick=()=>{mz=Math.min(3,mz*1.3);draw()};$('mout').onclick=()=>{mz=Math.max(.7,mz/1.3);draw()};
-$('qb').onclick=()=>{const n=+$('q').value;if(!(Number.isInteger(n)&&n>=1&&n<=M.length))return;sel='m'+n;draw();
-const w=$('map').parentNode;w.scrollTo((M[n-1][0]-214)*mz-w.clientWidth/2,(M[n-1][1]-113)*mz-w.clientHeight/2)};$('tI').onclick=()=>go('img');$('tP').onclick=()=>go('gps');
-$('add').onclick=()=>{if(!img){$('msg').textContent='Эхлээд зургаа сонгоно уу.';$('hint').textContent='Эхлээд зургаа сонгоно уу.';return}adding=!adding;$('add').textContent=adding?'Нэмж дууслаа':'Цооног нэмэх';$('add').className=adding?'on':'';draw()};
-$('zin').onclick=()=>{zoom=Math.min(5,zoom*1.5);draw()};$('zout').onclick=()=>{zoom=Math.max(1,zoom/1.5);draw()};
-$('pd').oninput=()=>set(sel,{pd:$('pd').value===''?undefined:+$('pd').value});
-$('del').onclick=()=>{S.ph=S.ph.filter(k=>k!==sel);delete S.h[sel];sel=null;save();draw()};
-$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
-im.onerror=()=>$('hint').textContent='Энэ зургийг уншиж чадсангүй. JPG эсвэл PNG сонгоно уу.';
-im.onload=()=>{
-const q=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*q;c.height=im.height*q;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-img=c.toDataURL('image/jpeg',.75);S.iw=c.width;S.ih=c.height;sel=null;zoom=1;save();draw();URL.revokeObjectURL(u);
-try{localStorage.setItem(IKEY,img)}catch(e){$('msg').textContent='Зургийг хадгалж чадсангүй. Аппыг дахин нээхэд зургаа дахин сонгоно.'}};
-im.src=u;$('file').value=''};
-$('apply').onclick=()=>{const n=(i,lo,hi,d)=>Math.min(hi,Math.max(lo,+$(i).value||d));
-Object.assign(S,{name:$('name').value||'Блок',depth:n('depth',0,100,10),rows:Math.round(n('rows',1,40,4)),cols:Math.round(n('cols',1,60,8)),b:n('b',.5,30,4),s:n('s',.5,30,5),stag:$('stag').checked});sel=null;save();fill();$('setup').open=false;draw()};
-function out(t,done){const io=$('io');io.hidden=false;io.value=t;const fail=()=>{io.select();$('msg').textContent='Доорх бичвэрийг бүгдийг нь сонгож хуулна уу.'};
-try{navigator.clipboard.writeText(t).then(()=>$('msg').textContent=done,fail)}catch(e){fail()}}
-$('csv').onclick=()=>{const clean=v=>String(v??'').replace(/[\t\n]/g,' ').replace(/^[=+\-@]/,"'$&");
-out(['Блок\tЦооног\tТөлөв\tГүн (м)\tӨргөрөг\tУртраг\tТэмдэглэл'].concat(MK.concat(ids(),S.ph).filter(k=>hole(k).st).map(k=>{const h=hole(k);return[clean(k[0]==='m'?'Блок':S.name),"'"+(k[0]==='p'?'Зураг-':'')+label(k),h.st==='ok'?'Өрөмдсөн':'Асуудалтай',h.d,h.lat,h.lon,clean(h.note)].join('\t')})).join('\n'),'Тайлан хуулагдлаа. Google Sheets рүү буулгана уу.')};
-$('bak').onclick=()=>out(JSON.stringify(S),'Нөөц хуулагдлаа. Тэмдэглэлийн апп руу буулгаж хадгална уу.');
-$('res').onclick=()=>{const io=$('io');if(io.hidden||!io.value.trim()){io.hidden=false;io.value='';$('msg').textContent='Нөөцөө доор буулгаад "Нөөц сэргээх"-ийг дахин дарна уу.';return}
-try{const x=JSON.parse(io.value);if(!x.h||!x.rows)throw 0;S=x;S.ph=S.ph||[];sel=null;save();fill();draw();$('msg').textContent='Сэргээлээ.'}catch(e){$('msg').textContent='Энэ бол нөөцийн бичвэр биш байна.'}};
-$('clr').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('clr').textContent='Итгэлтэй байна уу? Дахин дарна уу';setTimeout(()=>$('clr').textContent='Шинэ блок (бүгдийг арилгах)',4000);return}
-armed=0;S.h={};S.ph=[];img='';try{localStorage.removeItem(IKEY)}catch(e){}sel=null;save();draw();$('clr').textContent='Шинэ блок (бүгдийг арилгах)'};
-const DB=()=>new Promise((ok,no)=>{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('a',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-const tx=async(mode,fn)=>{const d=await DB();return new Promise((ok,no)=>{const t=d.transaction('a',mode),q=fn(t.objectStore('a'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>no(t.error)})};
-const used=()=>img||S.ph.length||Object.keys(S.h).length;
-const keep=()=>tx('readwrite',o=>o.put({id:Date.now(),date:new Date().toLocaleDateString('en-CA'),S:JSON.parse(JSON.stringify(S)),img}));
-function load(x,pic){S=x;S.ph=S.ph||[];img=pic;sel=null;try{img?localStorage.setItem(IKEY,img):localStorage.removeItem(IKEY)}catch(e){}save();fill();go(img?'img':'grid')}
-const fail=()=>$('msg').textContent=$('hint').textContent='Архивт хадгалж чадсангүй. Одоогийн блок хэвээр байна.';
-async function list(){let a=[];try{a=await tx('readonly',o=>o.getAll())}catch(e){$('list').textContent='Энэ хөтөч дээр архив ажиллахгүй байна.';return}
-$('list').textContent=a.length?'':'Одоогоор архив хоосон.';
-a.reverse().forEach(x=>{const k=Object.values(x.S.h).filter(h=>h.st==='ok'),m=k.reduce((t,h)=>t+(+h.d||0),0),row=document.createElement('div'),t=document.createElement('div'),o=document.createElement('button'),d=document.createElement('button');
-row.className='row';row.style.marginTop='8px';t.style.flexBasis='100%';t.textContent=`${x.date} · ${x.S.name} · ${k.length} цооног · ${m.toFixed(1)} м`;o.textContent='Нээх';d.textContent='Устгах';
-o.onclick=async()=>{try{if(used())await keep();await tx('readwrite',s=>s.delete(x.id))}catch(e){return fail()}load(x.S,x.img);list()};
-d.onclick=async()=>{if(d.textContent==='Устгах'){d.textContent='Дахин дарж устгана';setTimeout(()=>d.textContent='Устгах',4000);return}await tx('readwrite',s=>s.delete(x.id));list()};
-row.append(t,o,d);$('list').append(row)})}
-$('arc').onclick=async()=>{if(!used()){$('list').textContent='Архивлах тэмдэглэгээ алга.';return}try{await keep()}catch(e){return fail()}
-const n=Object.assign({},S,{name:'Шинэ блок',h:{},ph:[]});load(n,'');$('setup').open=true;list()};
-fill();draw();list();
-</script>
-</body>
-</html>
+db.info=db.info||{};db.stops=db.stops||[];db.bits=db.bits||[];
+FL.forEach(k=>$(k).oninput=()=>{(db.info[key()]=db.info[key()]||{})[k]=$(k).value===''?'':Number($(k).value);keep();extra()});
+$('hmonth').value=today.slice(0,7);$('hmonth').onchange=history;
+$('csv').onclick=()=>file('tsoonog-'+$('hmonth').value+'.csv',csvText(),'text/csv');
+$('backup').onclick=()=>file('tsoonog-nuuts-'+today+'.json',JSON.stringify(db),'application/json');
+$('restore').onchange=async()=>{const f=$('restore').files[0];if(!f)return;try{const n=JSON.parse(await f.text());if(!Array.isArray(n.holes))throw 0;if(!confirm('Одоогийн бүртгэлийг нөөц файлаар солих уу?'))return;localStorage.setItem('tsoonog',JSON.stringify(n));location.reload()}catch(e){alert('Энэ файл тохирохгүй байна')}finally{$('restore').value=''}};
+const sel=document.createElement('select');sel.innerHTML='<option>Хошуу</option><option>Штанг</option>';$('bname').previousElementSibling.before(sel);
+$('addStop').onclick=()=>{const min=Number($('min').value);if(!(min>0))return alert('Минутаа оруулна уу');db.stops.push({key:key(),why:$('why').value,min});$('min').value='';keep();extra()};
+$('addBit').onclick=()=>{const name=$('bname').value.trim();if(!name)return alert('Дугаар оруулна уу');db.bits.push({id:Date.now(),kind:sel.value,name,lim:Number($('blim').value)||0,on:false});$('bname').value=$('blim').value='';keep();extra()};
+
+const ITEMS=['Хөдөлгүүрийн тос','Хөргөлтийн шингэн','Гидравлик тос, хоолой','Гинж, явах эд анги','Тоос дарагч','Компрессор','Гал унтраагуур','Аваарын зогсоолтуур','Гэрэл, дохио'];
+ITEMS.forEach(n=>{const d=document.createElement('label');d.className='chk';d.innerHTML='<span></span><select><option>—</option><option>Хэвийн</option><option>Асуудалтай</option></select>';d.firstChild.textContent=n;$('checks').append(d)});
+let pic=null;$('photo').onchange=()=>{pic=$('photo').files[0]||null;$('pics').textContent='';if(pic){const i=new Image();i.src=URL.createObjectURL(pic);$('pics').append(i)}};
+$('sendChk').onclick=()=>{const v=[...$('checks').querySelectorAll('select')].map(x=>x.value),left=v.filter(x=>x==='—').length;if(left&&!confirm(left+' зүйл шалгаагүй байна. Илгээх үү?'))return;
+send(['ӨДРИЙН ҮЗЛЭГ',$('date').value+' · '+$('shift').value+' ээлж · Өрөм: '+$('rig').value,...ITEMS.map((n,i)=>n+': '+v[i]),$('note').value?'Тайлбар: '+$('note').value:''].join('\n'),pic?[pic]:[])};
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;['t1','t2','t4','t5'].forEach(i=>$(i).hidden=i!==t);[...$('nav').children].forEach(b=>b.className=b.dataset.t===t?'on':'');extra()};
+$('toPlan').onclick=()=>{location.href='plan.html'};
+draw();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
