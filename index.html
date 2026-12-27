@@ -20,7 +20,7 @@ input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;displ
 <button class="go" id="save">✔ Хадгалах</button></div>
 <div class="card"><div class="sum" id="sum"></div><div id="warn"></div><ul id="list"></ul></div>
 <div class="card"><b>Сул зогсолт</b><div class="row"><select id="why"><option>Эвдрэл</option><option>Шатахуун</option><option>Тэсэлгээ хүлээсэн</option><option>Цаг агаар</option><option>Талбай бэлэн биш</option><option>Бусад</option></select><input id="min" type="number" inputmode="numeric" placeholder="минут"></div><button id="addStop" style="margin-top:8px">Нэмэх</button><ul id="stops"></ul></div>
-<div class="card"><button id="share">Тайлан илгээх / хуулах</button><label>Уулын мастерын дугаар</label><input id="p1" type="tel" inputmode="tel"><label>Өрмийн мастерын дугаар</label><input id="p2" type="tel" inputmode="tel"><button id="sms" class="go">SMS бэлдэх (хоёуланд нь)</button><div class="row" style="margin-top:8px"><button id="viber">Viber</button><button id="msgr">Messenger</button></div><label>Уулын мастерын имэйл</label><input id="e1" type="email"><label>Өрмийн мастерын имэйл</label><input id="e2" type="email"><button id="mail" class="go">Mail бэлдэх</button></div>
+<div class="card"><button id="pic" class="go" style="margin-top:0">📷 Зургаар илгээх</button><div id="shot"></div><button id="share" style="margin-top:8px">Тайлан илгээх / хуулах</button><label>Уулын мастерын дугаар</label><input id="p1" type="tel" inputmode="tel"><label>Өрмийн мастерын дугаар</label><input id="p2" type="tel" inputmode="tel"><button id="sms" class="go">SMS бэлдэх (хоёуланд нь)</button><div class="row" style="margin-top:8px"><button id="viber">Viber</button><button id="msgr">Messenger</button></div><label>Уулын мастерын имэйл</label><input id="e1" type="email"><label>Өрмийн мастерын имэйл</label><input id="e2" type="email"><button id="mail" class="go">Mail бэлдэх</button></div>
 </div>
 <div id="t2" hidden><div class="card"><label>Хошуу / штангийн дугаар</label><input id="bname"><label>Солих норм, м (заавал биш)</label><input id="blim" type="number" inputmode="decimal"><button id="addBit" class="go">Нэмэх</button></div><div class="card"><p>"Ашиглах" гэснээс хойш бүртгэсэн цооногийн метр тухайн хошуу, штанг дээр нэмэгдэнэ. Хошуу, штанг тус бүр нэгийг сонгоно.</p><ul id="bits"></ul></div></div>
 <div id="t5" hidden><div class="card"><label>Сар</label><input id="hmonth" type="month"><ul id="hist"></ul><button id="csv" class="go">Excel-д нээх файл татах</button></div>
@@ -38,7 +38,7 @@ const key=()=>F.map(k=>$(k).value).join('|');
 const mine=()=>db.holes.filter(h=>h.key===key()).sort((a,b)=>a.no-b.no);
 const total=l=>Math.round(l.reduce((s,h)=>s+h.depth,0)*10)/10;
 function gaps(l){const s=new Set(l.map(h=>h.no)),g=[];if(l.length)for(let i=l[0].no;i<l[l.length-1].no&&g.length<30;i++)if(!s.has(i))g.push(i);return g}
-function draw(){const l=mine(),g=gaps(l);$('sum').textContent=l.length+' цооног · '+total(l)+' м';
+function draw(){$('shot').textContent='';const l=mine(),g=gaps(l);$('sum').textContent=l.length+' цооног · '+total(l)+' м';
 $('warn').innerHTML=g.length?'<div class="warn">⚠️ Тэмдэглээгүй цооног: '+g.join(', ')+'</div>':'';
 $('list').textContent='';[...l].reverse().forEach(h=>{const li=document.createElement('li'),t=document.createElement('span'),b=document.createElement('button');
 t.textContent='№'+h.no+' — '+h.depth+' м'+(h.state==='Хэвийн'?'':' · '+h.state);b.textContent='Устгах';
@@ -48,6 +48,22 @@ $('save').onclick=()=>{const no=Number($('no').value),depth=Number($('depth').va
 if(!Number.isInteger(no)||no<1||!(depth>0))return alert('Цооногийн дугаар, гүнээ оруулна уу');
 const old=db.holes.find(h=>h.key===key()&&h.no===no);if(old&&!confirm('№'+no+' бүртгэгдсэн байна. Солих уу?'))return;
 if(old)db.holes.splice(db.holes.indexOf(old),1);db.holes.push({key:key(),no,depth,state:$('state').value,date:$('date').value,bits:(db.bits||[]).filter(b=>b.on).map(b=>b.id)});keep();$('state').selectedIndex=0;draw();navigator.vibrate&&navigator.vibrate(50)};
+function reportImage(){const l=mine(),W=1080,P=48,c=document.createElement('canvas'),x=c.getContext('2d'),ops=[];let y=0;
+const font=(n,b)=>(b?'bold ':'')+n+'px system-ui,sans-serif';
+function wrap(t,size,color,bold){x.font=font(size,bold);let line='';const out=w=>{y+=size*1.4;ops.push([w,P,y,font(size,bold),color])};
+for(let w of String(t).split(' ')){const test=line?line+' '+w:w;if(x.measureText(test).width<=W-2*P){line=test;continue}if(line)out(line);
+while(x.measureText(w).width>W-2*P){let n=w.length;while(n>1&&x.measureText(w.slice(0,n)).width>W-2*P)n--;out(w.slice(0,n));w=w.slice(n)}line=w}if(line)out(line)}
+wrap('ӨРӨМДЛӨГИЙН ТАЙЛАН',56,'#111',true);wrap($('date').value+' · '+$('shift').value+' ээлж',40,'#111');wrap('Блок: '+$('block').value+' · Өрөм: '+$('rig').value,40,'#111');
+y+=20;wrap('Нийт: '+l.length+' цооног, '+total(l)+' м',52,'#b45309',true);y+=16;
+l.forEach((h,i)=>{const col=i%3,cw=(W-2*P)/3;if(!col)y+=78;const t='№'+h.no+'  '+h.depth+' м';ops.push([t,P+col*cw,y-28,font(36,true),'#111',cw-12]);if(h.state!=='Хэвийн')ops.push([h.state,P+col*cw,y,font(26),'#b91c1c',cw-12])});
+y+=24;const g=gaps(l);if(g.length)wrap('Тэмдэглээгүй: '+g.join(', '),36,'#b91c1c');
+db.stops.filter(s=>s.key===key()).forEach(s=>wrap('Сул зогсолт: '+s.why+' '+s.min+' мин',36,'#111'));stats().forEach(t=>wrap(t,36,'#111'));
+c.width=W;c.height=Math.ceil(y)+P;x.fillStyle='#fff';x.fillRect(0,0,W,c.height);
+ops.forEach(([t,px,py,f,col,max])=>{x.font=f;x.fillStyle=col;x.fillText(t,px,py,max)});return c.toDataURL('image/png')}
+function showShot(url){const i=new Image();i.src=url;i.alt='Тайлангийн зураг';const p=document.createElement('p');p.textContent='Зургийг удаан дарж хадгалаад Messenger группт илгээнэ.';$('shot').textContent='';$('shot').append(p,i)}
+$('pic').onclick=async()=>{const url=reportImage(),bin=atob(url.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+const files=[new File([a],'tailan-'+$('date').value+'.png',{type:'image/png'})];$('shot').textContent='';
+if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e.name==='AbortError')return}}showShot(url)};
 $('share').onclick=async()=>{send(report())};
 function report(){const l=mine(),g=gaps(l);const text=['ӨРӨМДЛӨГИЙН ТАЙЛАН',$('date').value+' · '+$('shift').value+' ээлж','Блок: '+$('block').value+' · Өрөм: '+$('rig').value,
 ...l.map(h=>'№'+h.no+': '+h.depth+' м ('+h.state+')'),'Нийт: '+l.length+' цооног, '+total(l)+' м',g.length?'Тэмдэглээгүй: '+g.join(', '):'',...db.stops.filter(x=>x.key===key()).map(x=>'Сул зогсолт: '+x.why+' '+x.min+' мин'),...stats()].join('\n');
